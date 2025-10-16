@@ -50,25 +50,32 @@ build_lib(
 )
 
 # need protobuf_generate func to generate messages
-check_function_exists(protobuf_generate protobuf_generate_exists)
-if(${protobuf_generate_exists})
-    message(STATUS "protobuf_generate command found")
-else()
-  message(STATUS "protobuf_generate command not found -> use a local copy from ${CMAKE_CURRENT_SOURCE_DIR}/protobuf-generate.cmake")
-  include(${CMAKE_CURRENT_SOURCE_DIR}/protobuf-generate.cmake)
-endif()
+# check_function_exists(protobuf_generate protobuf_generate_exists)
+# if(${protobuf_generate_exists})
+  # message(STATUS "protobuf_generate command found")
+# else()
+  # message(STATUS "protobuf_generate command not found -> use a local copy from ${CMAKE_CURRENT_SOURCE_DIR}/protobuf-generate.cmake")
+  # include(${CMAKE_CURRENT_SOURCE_DIR}/protobuf-generate.cmake)
+# endif()
+
+include(${CMAKE_CURRENT_SOURCE_DIR}/protobuf-generate.cmake)
 
 
 protobuf_generate(
-  TARGET ${libopengym-obj}
-  IMPORT_DIRS model/
+  TARGET opengym
+  IMPORT_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/model
   LANGUAGE cpp
+  PROTOS ${CMAKE_CURRENT_SOURCE_DIR}/model/messages.proto
   PROTOC_OUT_DIR ${CMAKE_CURRENT_SOURCE_DIR}/model
 )
 
+file(MAKE_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/model/ns3gym/ns3gym)
+
 protobuf_generate(
-  TARGET ${libopengym-obj}
-  IMPORT_DIRS model/
+  TARGET opengym
+  IMPORT_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/model
   LANGUAGE python
-  PROTOC_OUT_DIR ${CMAKE_CURRENT_SOURCE_DIR}/model/ns3gym/ns3gym
+  PROTOS ${CMAKE_CURRENT_SOURCE_DIR}/model/messages.proto
+  PROTOC_OUT_DIR "${CMAKE_CURRENT_SOURCE_DIR}/model/ns3gym/ns3gym"
+  # OUT_VAR PYTHON_PROTO_SRCS
 )
